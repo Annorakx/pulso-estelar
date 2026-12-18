@@ -1,471 +1,112 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pulso Estelar</title>
-<meta name="claude:search" content="Pulso Estelar es un videojuego de ritmo accesible de un solo botón, en el estilo de los minijuegos de ritmo. Un robot DJ atrapa en su tornamesa los discos que le lanza un alien verde, tocando justo cuando aparece ¡YA!. Incluye subtítulos, borde que late con el ritmo, vibración, velocidad ajustable, texto grande y modo práctica.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#2A0F4A;--ink:#fff;--acc:#FFD23F;--deep:#1a0730;--u:8px;--s:1}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font-family:"Baloo 2","DejaVu Sans",system-ui,sans-serif;overflow:hidden}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;overflow:hidden;background:var(--bg);font-size:calc(var(--u)*2.1*var(--s));line-height:1.2;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:4px solid #fff;outline-offset:4px}
-.btn{display:flex;align-items:center;gap:.6em;min-height:max(44px,calc(var(--u)*6.6));padding:.25em 1em;border-radius:calc(var(--u)*1.6);border:3px solid #fff;background:var(--bg);font-weight:800;text-align:left}
-.btn.pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
-.btn small{display:block;font-weight:600;font-size:.62em}
-.screen{position:absolute;inset:0;display:none}
-.screen.on{display:block}
-.hide{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#rot{display:none;margin-top:12px;font-size:15px;opacity:.85;text-align:center;padding:0 16px}
-@media (orientation:portrait){#rot{display:block}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pulso Estelar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <main id="stage" aria-label="Pulso Estelar">
+    <!-- Lienzo principal del juego -->
+    <canvas id="cv" width="640" height="360" aria-label="Escenario espacial de Pulso Estelar"></canvas>
 
-<style>
-#menu{background:var(--bg)}
-#menu .top{position:absolute;top:4%;right:3%;display:flex;gap:calc(var(--u)*1)}
-.chip{min-width:max(44px,calc(var(--u)*7.4));min-height:max(44px,calc(var(--u)*6.6));border:3px solid #fff;border-radius:calc(var(--u)*1.2);background:transparent;font-weight:800;padding:0 .5em}
-.chip.on{background:#fff;color:var(--bg)}
-#menu .left{position:absolute;left:5%;top:9%;width:42%}
-#menu h1{margin:0;font-size:calc(var(--u)*6.4*var(--s));line-height:.95;font-weight:800}
-#menu h1 span{color:var(--acc);display:block}
-#menu .tag{margin:.3em 0 0;font-size:.95em}
-#menu svg{width:100%;margin-top:3%;border-radius:calc(var(--u)*1.4)}
-#menu .btns{position:absolute;right:5%;top:14%;width:44%;display:flex;flex-direction:column;gap:calc(var(--u)*1.4)}
-</style>
-<div class="stage" id="stage">
-<canvas id="cv" role="img" aria-label="Bit, un pequeño robot DJ con audífonos, toca su tornamesa en un planeta rosado mientras Zib, un alien verde de un ojo, le lanza discos."></canvas>
+    <!-- Anuncios para lectores de pantalla -->
+    <div id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-<section class="screen on" id="menu" aria-labelledby="ttl">
- <div class="top">
-  <button class="chip" id="aMinus" aria-label="Texto más pequeño">A−</button>
-  <button class="chip" id="aPlus" aria-label="Texto más grande">A+</button>
-  <button class="chip on" id="ccBtn" aria-pressed="true">CC <small id="ccTxt">Subtítulos: SÍ</small></button>
- </div>
- <div class="left">
-  <h1 id="ttl">PULSO <span>ESTELAR</span></h1>
-  <p class="tag">Toca el ritmo de la galaxia</p>
-  <svg viewBox="0 0 236 150" role="img" aria-label="Un pequeño robot con audífonos toca un tambor luminoso sobre un planeta, rodeado de estrellas.">
-   <rect width="236" height="150" fill="#3d1a66"/>
-   <g fill="#fff"><circle cx="26" cy="18" r="1.6"/><circle cx="66" cy="32" r="1.2"/><circle cx="206" cy="16" r="1.6"/><circle cx="184" cy="44" r="1.2"/><circle cx="18" cy="66" r="1.2"/><circle cx="152" cy="26" r="1.4"/></g>
-   <circle cx="206" cy="62" r="16" fill="#7bdff2"/><ellipse cx="206" cy="62" rx="26" ry="5" fill="none" stroke="#FFD23F" stroke-width="2"/>
-   <path d="M0 128 Q116 98 236 128 L236 150 L0 150 Z" fill="#5a2a91"/>
-   <rect x="68" y="54" width="44" height="36" rx="8" fill="#d9d9e8"/>
-   <rect x="76" y="64" width="28" height="12" rx="4" fill="#2A0F4A"/><circle cx="84" cy="70" r="3" fill="#7bdff2"/><circle cx="96" cy="70" r="3" fill="#7bdff2"/>
-   <path d="M64 64 q26 -26 52 0" stroke="#FFD23F" stroke-width="4" fill="none"/><rect x="58" y="62" width="10" height="16" rx="3" fill="#FFD23F"/><rect x="112" y="62" width="10" height="16" rx="3" fill="#FFD23F"/>
-   <line x1="90" y1="54" x2="90" y2="42" stroke="#d9d9e8" stroke-width="3"/><circle cx="90" cy="40" r="4" fill="#ff6b6b"/>
-   <rect x="72" y="92" width="36" height="30" rx="6" fill="#d9d9e8"/>
-   <ellipse cx="142" cy="112" rx="26" ry="10" fill="#7bdff2" stroke="#fff" stroke-width="2"/>
-   <line x1="108" y1="102" x2="132" y2="108" stroke="#d9d9e8" stroke-width="4" stroke-linecap="round"/>
-   <text x="170" y="102" fill="#FFD23F" font-size="20">♪</text><text x="32" y="102" fill="#FFD23F" font-size="18">♫</text>
-  </svg>
- </div>
- <nav class="btns" aria-label="Menú principal">
-  <button class="btn pri" id="playBtn">▶ JUGAR</button>
-  <button class="btn" id="pracBtn">↺ PRÁCTICA<small>&nbsp;aprende el ritmo</small></button>
-  <button class="btn" id="speedBtn">♪ <span>Discos al compás<small id="speedTxt">Velocidad: normal</small></span></button>
-  <button class="btn" id="optBtn">⚙ ACCESIBILIDAD</button>
-  <button class="btn" id="exitBtn">✕ SALIR</button>
- </nav>
-</section>
+    <!-- MENÚ PRINCIPAL -->
+    <section id="menu" class="screen">
+      <div class="menu-top">
+        <button id="fontMinus" type="button" class="chip" aria-label="Reducir tamaño de texto">A−</button>
+        <button id="fontPlus" type="button" class="chip" aria-label="Aumentar tamaño de texto">A+</button>
+        <button id="ccBtn" type="button" class="chip chip-on" aria-pressed="true">CC Subtítulos: Sí</button>
+      </div>
 
-<style>
-#opts{background:var(--bg);padding:3% 5%;overflow:auto}
-#opts h2{margin:0 0 .4em;font-size:1.6em}
-.rows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--u)*1) calc(var(--u)*3)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:.6em;border-bottom:2px solid #ffffff33;padding:.2em 0}
-.row label,.row span.l{font-weight:600;font-size:.9em}
-.row .g{display:flex;gap:.4em;flex:none}
-.row input[type=range]{width:9em;accent-color:var(--acc)}
-.note{font-size:.7em;opacity:.9;display:block;font-weight:400}
-#opts .back{margin-top:calc(var(--u)*2)}
-</style>
-<section class="screen" id="opts" aria-labelledby="optT">
- <h2 id="optT">⚙ Accesibilidad</h2>
- <div class="rows">
-  <div class="row"><span class="l">Tamaño del texto <span class="note" id="sizeTxt">100 %</span></span><span class="g"><button class="chip" id="oMinus" aria-label="Texto más pequeño">A−</button><button class="chip" id="oPlus" aria-label="Texto más grande">A+</button></span></div>
-  <div class="row"><span class="l">Subtítulos <span class="note">Diálogos y sonidos escritos</span></span><button class="chip tg" data-k="subs" aria-pressed="true">SÍ</button></div>
-  <div class="row"><span class="l">Borde que late <span class="note">Muestra cada golpe del ritmo</span></span><button class="chip tg" data-k="flash" aria-pressed="true">SÍ</button></div>
-  <div class="row"><span class="l">Vibración <span class="note">En celulares compatibles</span></span><button class="chip tg" data-k="vib" aria-pressed="true">SÍ</button></div>
-  <div class="row"><span class="l">Sonido</span><button class="chip tg" data-k="sound" aria-pressed="true">SÍ</button></div>
-  <div class="row"><span class="l">Velocidad</span><span class="g"><button class="chip sp" data-v="lenta">Lenta</button><button class="chip sp" data-v="normal">Normal</button><button class="chip sp" data-v="rapida">Rápida</button></span></div>
-  <div class="row" style="grid-column:1/-1"><label for="offR">Ajuste del ritmo <span class="note">Si tocas a tiempo y sale «casi», mueve esto: <b id="offTxt">0 ms</b></span></label><input type="range" id="offR" min="-150" max="150" step="10" value="0"></div>
- </div>
- <button class="btn pri back" id="optBack">← VOLVER</button>
-</section>
+      <div class="menu-grid">
+        <div class="menu-hero">
+          <h1 class="title">PULSO<br><span>ESTELAR</span></h1>
+          <p class="subtitle">Toca el ritmo de la galaxia</p>
+          <img
+            src="assets/portada/portada.png"
+            alt="Bit, el robot DJ con audífonos amarillos, frente a su tornamesa y Zib, el alien verde, lanzando un disco bajo una nebulosa morada"
+            class="hero-img"
+          >
+        </div>
 
-<style>
-#hud .pause{position:absolute;left:3%;top:4%}
-#pulse{position:absolute;left:50%;top:4%;transform:translateX(-50%);background:#fff;color:var(--bg);border-radius:calc(var(--u)*1.2);padding:.3em .8em;display:flex;align-items:center;gap:.45em;font-weight:800;font-size:.8em}
-#pulse i{width:1.1em;height:1.1em;border-radius:50%;border:3px solid var(--bg);display:block}
-#pulse i.on{background:var(--bg)}
-#tag{position:absolute;right:3%;top:4%;border:3px solid #fff;background:var(--bg);border-radius:calc(var(--u)*1.2);padding:.35em .8em;font-weight:800}
-#subs{position:absolute;left:3%;bottom:4%;width:38%;background:#000;border-radius:calc(var(--u)*1);padding:.4em .7em;font-size:.82em;min-height:3.4em}
-#subs b{color:var(--acc)}
-#tap{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);width:max(64px,calc(var(--u)*13));height:max(64px,calc(var(--u)*13));border-radius:50%;background:var(--acc);color:var(--bg);border:4px solid var(--bg);font-weight:800;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#tap small{font-size:.5em;font-weight:600;margin-top:.2em}
-#tap.hit{transform:translateX(-50%) scale(.9)}
-#help{position:absolute;left:50%;top:17%;transform:translateX(-50%);background:#fff;color:var(--bg);font-weight:800;border-radius:2em;padding:.25em 1em;font-size:.85em;white-space:nowrap}
-</style>
-<section class="screen" id="hud" aria-label="Juego">
- <button class="btn pause" id="pauseBtn" aria-label="Pausa">❚❚ PAUSA</button>
- <div id="pulse" aria-hidden="true">PULSO <i></i><i></i><i></i><i></i></div>
- <div id="tag">Ronda 1 / 12</div>
- <div id="help" class="hide">Toca cuando veas ¡YA! y el disco llegue</div>
- <div id="subs" aria-hidden="true"></div>
- <button id="tap" aria-label="Tocar">TOCA<small>o toca la pantalla</small></button>
-</section>
+        <nav class="menu-actions" aria-label="Opciones principales">
+          <button id="playBtn" type="button" class="btn btn-primary">▶ JUGAR</button>
+          <button id="pracBtn" type="button" class="btn">↺ PRÁCTICA <small>aprende el ritmo</small></button>
+          <button id="speedBtn" type="button" class="btn">♪ Discos al compás <small id="speedLbl">Velocidad: normal</small></button>
+          <button id="accBtn" type="button" class="btn">⚙ ACCESIBILIDAD</button>
+          <button id="exitBtn" type="button" class="btn">✕ SALIR</button>
+        </nav>
+      </div>
+    </section>
 
-<style>
-.ov{background:#1a0730e6;display:none;align-items:center;justify-content:center}
-.ov.on{display:flex}
-.card{background:var(--bg);border:4px solid var(--acc);border-radius:calc(var(--u)*2);padding:4% 5%;width:min(62%,520px);text-align:center;display:flex;flex-direction:column;gap:calc(var(--u)*1.2)}
-.card h2{margin:0;font-size:1.7em;color:var(--acc)}
-.card p{margin:0}
-.card .btn{justify-content:center}
-.stats{display:flex;justify-content:center;gap:1.2em;font-weight:800}
-</style>
-<section class="screen ov" id="pause" role="dialog" aria-modal="true" aria-labelledby="pT">
- <div class="card"><h2 id="pT">❚❚ Pausa</h2>
-  <button class="btn pri" id="resBtn">▶ CONTINUAR</button>
-  <button class="btn" id="rstBtn">↺ REINICIAR</button>
-  <button class="btn" id="pOptBtn">⚙ ACCESIBILIDAD</button>
-  <button class="btn" id="menuBtn">⌂ VOLVER AL MENÚ</button>
- </div>
-</section>
-<section class="screen ov" id="result" role="dialog" aria-modal="true" aria-labelledby="rT">
- <div class="card"><h2 id="rT">¡Superior!</h2>
-  <p id="rMsg"></p>
-  <div class="stats"><span id="sB">✔ 0</span><span id="sC">≈ 0</span><span id="sF">✕ 0</span></div>
-  <button class="btn pri" id="againBtn">↺ JUGAR OTRA VEZ</button>
-  <button class="btn" id="r2Btn">▶ JUGAR</button>
-  <button class="btn" id="rMenuBtn">⌂ MENÚ</button>
- </div>
-</section>
-<section class="screen ov" id="bye" role="dialog" aria-modal="true" aria-labelledby="bT">
- <div class="card"><h2 id="bT">¡Gracias por jugar!</h2><p>Bit y Zib te esperan para otra ronda.</p>
-  <button class="btn pri" id="byeBtn">⌂ VOLVER AL MENÚ</button></div>
-</section>
-<div class="sr" aria-live="polite" id="sr"></div>
-</div>
-<p id="rot">Gira tu celular para jugar en pantalla completa.</p>
+    <!-- HUD EN PARTIDA -->
+    <section id="hud" class="screen hide">
+      <div class="hud-top">
+        <button id="pauseBtn" type="button" class="btn-hud" aria-label="Pausar juego">❚❚ PAUSA</button>
 
-<script>
-{
-const $=id=>document.getElementById(id);
-const stage=$('stage'),cv=$('cv'),cx=cv.getContext('2d');
-const W=640,H=360;
-const S={speed:'normal',s:1,subs:true,flash:true,vib:true,sound:true,off:0};
-try{Object.assign(S,JSON.parse(localStorage.getItem('pulso-estelar')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('pulso-estelar',JSON.stringify(S))}catch(e){}};
-const BPM={lenta:80,normal:100,rapida:120},SPN={lenta:'lenta',normal:'normal',rapida:'rápida'};
-let screen='menu',prev='menu';
-const scr=['menu','opts','hud','pause','result','bye'];
-function show(n){
-  if(n==='opts')prev=screen==='pause'?'pause':'menu';
-  screen=n;
-  scr.forEach(k=>$(k).classList.toggle('on',k===n||(k==='hud'&&(n==='pause'||n==='result')&&G)));
-  const f=n==='hud'?$('tap'):$(n).querySelector('button');if(f)f.focus({preventScroll:true});
-}
+        <div id="pulse" class="pulse-bar" aria-label="Pulso del compás">
+          <span>PULSO</span>
+          <i></i><i></i><i></i><i></i>
+        </div>
 
-/* ---------- ajustes ---------- */
-function applyS(){
-  stage.style.setProperty('--s',S.s);
-  $('sizeTxt').textContent=Math.round(S.s*100)+' %';
-  $('ccBtn').classList.toggle('on',S.subs);$('ccBtn').setAttribute('aria-pressed',S.subs);
-  $('ccTxt').textContent='Subtítulos: '+(S.subs?'SÍ':'NO');
-  document.querySelectorAll('.tg').forEach(b=>{const v=S[b.dataset.k];b.textContent=v?'SÍ':'NO';b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});
-  document.querySelectorAll('.sp').forEach(b=>{const v=b.dataset.v===S.speed;b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});
-  $('speedTxt').textContent='Velocidad: '+SPN[S.speed];
-  $('offR').value=S.off;$('offTxt').textContent=(S.off>0?'+':'')+S.off+' ms';
-  $('subs').classList.toggle('hide',!S.subs);
-  if(master)master.gain.value=S.sound?0.8:0;
-  save();
-}
-const size=d=>{S.s=Math.min(1.6,Math.max(1,+(S.s+d).toFixed(1)));applyS()};
-$('aMinus').onclick=$('oMinus').onclick=()=>size(-.1);
-$('aPlus').onclick=$('oPlus').onclick=()=>size(.1);
-$('ccBtn').onclick=()=>{S.subs=!S.subs;applyS()};
-document.querySelectorAll('.tg').forEach(b=>b.onclick=()=>{S[b.dataset.k]=!S[b.dataset.k];applyS()});
-document.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{S.speed=b.dataset.v;applyS()});
-$('speedBtn').onclick=()=>{const k=Object.keys(BPM);S.speed=k[(k.indexOf(S.speed)+1)%3];applyS()};
-$('offR').oninput=e=>{S.off=+e.target.value;applyS()};
-$('optBtn').onclick=()=>show('opts');
-$('pOptBtn').onclick=()=>show('opts');
-$('optBack').onclick=()=>show(prev);
-$('exitBtn').onclick=()=>show('bye');
-$('byeBtn').onclick=()=>show('menu');
+        <div id="tag" class="hud-tag" aria-live="polite">0 pts · ♥♥♥</div>
+      </div>
 
-/* ---------- audio ---------- */
-let ac=null,master=null,run=null,noiseBuf=null;
-function initAudio(){
-  if(!ac){
-    ac=new (window.AudioContext||window.webkitAudioContext)();
-    master=ac.createGain();master.connect(ac.destination);
-    noiseBuf=ac.createBuffer(1,ac.sampleRate*0.5,ac.sampleRate);
-    const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  }
-  master.gain.value=S.sound?0.8:0;
-  return ac.resume().catch(()=>{});
-}
-function env(t,g,a,dur,peak){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
-function osc(t,type,f0,f1,dur,peak,dest){
-  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);
-  if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
-  env(t,g,0.005,dur,peak);o.connect(g);g.connect(dest||run);o.start(t);o.stop(t+dur+0.05);
-}
-function noise(t,type,f,q,dur,peak,f1){
-  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
-  s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+dur);fl.Q.value=q;
-  env(t,g,0.003,dur,peak);s.connect(fl);fl.connect(g);g.connect(run||master);s.start(t);s.stop(t+dur+0.05);
-}
-const kick=t=>osc(t,'sine',150,45,0.18,0.9);
-const hat=t=>noise(t,'highpass',7000,1,0.05,0.25);
-const bass=(t,f,d)=>osc(t,'triangle',f,0,d,0.45);
-const blip=(t,f)=>osc(t,'square',f,0,0.09,0.18);
-const fiu=(t,d)=>osc(t,'sine',1500,500,d,0.22);
-const scratch=t=>{noise(t,'bandpass',900,4,0.14,0.9,2600);osc(t+0.02,'sine',1320,0,0.18,0.25)};
-const bonk=t=>osc(t,'sawtooth',220,90,0.25,0.25);
-const swish=t=>noise(t,'bandpass',600,2,0.1,0.35,1500);
+      <div id="help" class="help-pill hide">Toca cuando el disco llegue al plato y veas ¡YA!</div>
 
-/* ---------- juego ---------- */
-let G=null;
-function start(practice){
-  initAudio().then(()=>{
-    if(run){try{run.disconnect()}catch(e){}}
-    run=ac.createGain();run.connect(master);
-    const beat=60/BPM[S.speed],rounds=practice?4:12,T0=ac.currentTime+0.4;
-    const targets=[],cues=[],subs=[];
-    const say=(t,who,txt,snd)=>subs.push({t,who,txt,snd});
-    say(T0,'BIT','¡Prepárate! Toca cuando veas ¡YA!','');
-    const notes=[55,55,65.4,49];
-    const total=(rounds+2)*4;
-    for(let b=0;b<total;b++){
-      const t=T0+b*beat;kick(t);hat(t+beat/2);
-      if(b%2===0)bass(t,notes[Math.floor(b/4)%4]*(b%4===2?1.5:1),beat*0.9);
-      if(b<4)blip(t,b===3?1320:660);
-    }
-    for(let m=0;m<rounds;m++){
-      const base=T0+(m+1)*4*beat,dbl=!practice&&m%4===3;
-      cues.push({t:base,txt:'1',m},{t:base+beat,txt:'2',m});
-      blip(base,880);blip(base+beat,880);
-      const tg=[base+2*beat];if(dbl)tg.push(base+3*beat);
-      tg.forEach((tt,i)=>{
-        cues.push({t:tt,txt:'¡YA!',m,big:true,i});
-        targets.push({t:tt,th:tt-beat,m,j:null,jt:0});
-        fiu(tt-beat,beat*0.85);
-      });
-      say(base,'ZIB','¡Uno!','');
-      say(base+beat,'ZIB',dbl?'¡Dos! ¡Van dos discos!':'¡Dos!','[♪ «¡fiu!» el disco vuela]');
-    }
-    G={practice,beat,rounds,T0,targets,cues,subs,end:T0+total*beat,lastB:-1,fb:null,hitT:-9,missT:-9,shown:null,done:false};
-    $('tag').textContent=practice?'PRÁCTICA':'Ronda 1 / '+rounds;
-    $('help').classList.toggle('hide',!practice);
-    cv.setAttribute('aria-label','Zib, un alien verde de un ojo, cuenta uno, dos y lanza un disco hacia la tornamesa de Bit, el robot DJ.');
-    show('hud');
-    $('sr').textContent=practice?'Práctica: toca cuando veas ¡YA!':'Comienza el minijuego Discos al compás';
-  });
-}
-function judge(tg,res,now){
-  tg.j=res;tg.jt=now;G.fb={res,t:now};
-  if(res==='fallo'){G.missT=now;bonk(ac.currentTime);G.subs.push({t:now,who:'BIT',txt:'¡Uy! Se me fue.',snd:'[♪ «bonk»]'})}
-  else{G.hitT=now;scratch(ac.currentTime);G.subs.push({t:now,who:'BIT',txt:res==='bien'?'¡Atrapado!':(tg.d<0?'¡Casi! Te adelantaste un poco.':'¡Casi! Llegaste un poco tarde.'),snd:'[♪ «scratch» de tornamesa]'})}
-  if(S.vib&&navigator.vibrate&&res!=='fallo')navigator.vibrate(60);
-  $('sr').textContent=res==='bien'?'Bien':res==='casi'?'Casi':'Fallo';
-}
-let lastTap=0;
-function tap(){
-  if(!G||screen!=='hud'||G.done)return;
-  if(performance.now()-lastTap<60)return;lastTap=performance.now();
-  const now=ac.currentTime,adj=now-S.off/1000;
-  $('tap').classList.add('hit');setTimeout(()=>$('tap').classList.remove('hit'),90);
-  let best=null,bd=9;
-  for(const tg of G.targets){if(tg.j)continue;const d=adj-tg.t;if(Math.abs(d)<Math.abs(bd)){bd=d;best=tg}}
-  if(best&&Math.abs(bd)<=0.2){best.d=bd;judge(best,Math.abs(bd)<=0.08?'bien':'casi',now)}
-  else{swish(now);G.swT=now}
-}
-function pause(){if(!G||screen!=='hud'||G.done)return;ac.suspend();show('pause')}
-function resume(){show('hud');ac.resume()}
-function quit(){if(run){try{run.disconnect()}catch(e){}}G=null;if(ac)ac.resume();show('menu')}
-$('playBtn').onclick=()=>start(false);
-$('pracBtn').onclick=()=>start(true);
-$('pauseBtn').onclick=pause;
-$('resBtn').onclick=resume;
-$('rstBtn').onclick=()=>{const p=G&&G.practice;ac.resume();start(p)};
-$('menuBtn').onclick=$('rMenuBtn').onclick=quit;
-$('againBtn').onclick=()=>start(G?G.practice:false);
-$('r2Btn').onclick=()=>start(false);
-$('tap').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
-$('tap').addEventListener('click',e=>{if(e.detail===0)tap()});
-cv.addEventListener('pointerdown',e=>{if(screen==='hud')tap()});
-$('subs').addEventListener('pointerdown',()=>{if(screen==='hud')tap()});
-addEventListener('keydown',e=>{
-  if(screen==='hud'){
-    if(e.key==='Escape'||e.key==='p'||e.key==='P'){e.preventDefault();pause();return}
-    if(e.key==='Tab')return;
-    if(document.activeElement===$('pauseBtn')&&(e.key==='Enter'||e.key===' '))return;
-    if(!e.repeat){e.preventDefault();tap()}
-  }else if(screen==='pause'&&e.key==='Escape'){resume()}
-});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-function finish(){
-  G.done=true;
-  const n=G.targets.length,b=G.targets.filter(t=>t.j==='bien').length,c=G.targets.filter(t=>t.j==='casi').length,f=n-b-c;
-  const sc=(b+c*0.5)/n;
-  $('sB').textContent='✔ Bien: '+b;$('sC').textContent='≈ Casi: '+c;$('sF').textContent='✕ Fallos: '+f;
-  if(G.practice){$('rT').textContent='Práctica terminada';$('rMsg').textContent=sc>=0.6?'¡Ya tienes el ritmo! Prueba el juego completo.':'Repite la práctica las veces que quieras.';$('againBtn').textContent='↺ REPETIR PRÁCTICA';$('r2Btn').classList.remove('hide')}
-  else{$('rT').textContent=sc>=0.85?'¡Superior!':sc>=0.6?'¡Bien hecho!':'Inténtalo otra vez';
-    $('rMsg').textContent=sc>=0.85?'Bit y Zib bailan felices. ¡Tienes un ritmo estelar!':sc>=0.6?'Buen ritmo. Bit atrapó casi todos los discos.':'Prueba la velocidad lenta o la práctica.';
-    $('againBtn').textContent='↺ JUGAR OTRA VEZ';$('r2Btn').classList.add('hide')}
-  show('result');$('sr').textContent=$('rT').textContent+'. '+$('sB').textContent+', '+$('sC').textContent+', '+$('sF').textContent;
-}
+      <div id="subs" class="subs" aria-live="polite"></div>
 
-/* ---------- dibujo ---------- */
-const P0=[172,160],P1=[316,20],P2=[460,200];
-const qb=u=>[(1-u)**2*P0[0]+2*(1-u)*u*P1[0]+u*u*P2[0],(1-u)**2*P0[1]+2*(1-u)*u*P1[1]+u*u*P2[1]];
-function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
-function disc(x,y,r,rot){cx.save();cx.translate(x,y);cx.rotate(rot||0);cx.fillStyle='#111';cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();cx.stroke();cx.fillStyle='#ff6b6b';cx.beginPath();cx.arc(0,0,r*0.38,0,7);cx.fill();cx.fillStyle='#fff';cx.fillRect(-1,-r*0.8,2,r*0.3);cx.restore()}
-const stars=[[60,60],[200,110],[360,150],[90,90],[560,70],[300,60],[440,40],[250,180],[30,180],[600,150]];
-function bg(ph){
-  cx.fillStyle='#2A0F4A';cx.fillRect(0,0,W,H);
-  cx.fillStyle='#fff';stars.forEach(([x,y],i)=>{cx.globalAlpha=0.5+0.5*((i%2)?ph:1-ph);cx.beginPath();cx.arc(x,y,1.8,0,7);cx.fill()});cx.globalAlpha=1;
-  cx.fillStyle='#7bdff2';cx.beginPath();cx.arc(380,104,16,0,7);cx.fill();
-  cx.strokeStyle='#FFD23F';cx.lineWidth=2;cx.beginPath();cx.ellipse(380,104,26,5,0,0,7);cx.stroke();
-  cx.fillStyle='#F7A8C4';cx.beginPath();cx.moveTo(0,268);cx.quadraticCurveTo(320,222,640,268);cx.lineTo(640,360);cx.lineTo(0,360);cx.fill();
-  cx.fillStyle='#e48aab';[[270,300,18],[430,322,12],[560,292,14],[120,330,16]].forEach(([x,y,r])=>{cx.beginPath();cx.ellipse(x,y,r,r/3.5,0,0,7);cx.fill()});
-}
-function zib(dy,arm,look,happy){
-  cx.save();cx.translate(0,dy);
-  cx.strokeStyle='#7ED957';cx.lineWidth=4;cx.lineCap='round';
-  [[106,96],[134,144]].forEach(([a,b])=>{cx.beginPath();cx.moveTo(a,184);cx.lineTo(b,156);cx.stroke();cx.fillStyle='#FFD23F';cx.strokeStyle='#2A0F4A';cx.lineWidth=2;cx.beginPath();cx.arc(b,154,5,0,7);cx.fill();cx.stroke();cx.strokeStyle='#7ED957';cx.lineWidth=4});
-  cx.fillStyle='#7ED957';cx.strokeStyle='#2A0F4A';cx.lineWidth=3;cx.beginPath();cx.ellipse(120,220,44,42,0,0,7);cx.fill();cx.stroke();
-  cx.fillStyle='#fff';cx.beginPath();cx.arc(120,208,17,0,7);cx.fill();cx.stroke();
-  cx.fillStyle='#2A0F4A';cx.beginPath();cx.arc(120+look[0]*7,208+look[1]*7,7,0,7);cx.fill();
-  cx.fillStyle='#fff';cx.beginPath();cx.moveTo(104,234);cx.quadraticCurveTo(120,happy?252:240,136,234);cx.closePath();cx.fill();cx.stroke();
-  const hx=arm?172:178,hy=arm?168:236;
-  cx.strokeStyle='#7ED957';cx.lineWidth=9;cx.beginPath();cx.moveTo(156,214);cx.lineTo(hx,hy);cx.stroke();
-  cx.restore();
-  cx.fillStyle='#2A0F4A';cx.beginPath();cx.ellipse(102,264,12,5,0,0,7);cx.ellipse(140,264,12,5,0,0,7);cx.fill();
-  return[hx,hy+dy];
-}
-function bit(dy,mood,scr,spin){
-  const X=380,Y=10;
-  cx.save();cx.translate(X,Y+dy);
-  cx.strokeStyle='#d9d9e8';cx.lineWidth=3;cx.beginPath();cx.moveTo(120,104);cx.lineTo(120,92);cx.stroke();
-  cx.fillStyle='#ff6b6b';cx.beginPath();cx.arc(120,89,5,0,7);cx.fill();
-  cx.fillStyle='#d9d9e8';rr(88,104,64,50,12);cx.fill();
-  cx.strokeStyle='#FFD23F';cx.lineWidth=5;cx.beginPath();cx.moveTo(84,120);cx.quadraticCurveTo(120,86,156,120);cx.stroke();
-  cx.fillStyle='#FFD23F';rr(78,118,12,22,4);cx.fill();rr(150,118,12,22,4);cx.fill();
-  cx.fillStyle='#2A0F4A';rr(96,114,48,24,8);cx.fill();
-  cx.strokeStyle='#7bdff2';cx.lineWidth=3;cx.lineCap='round';
-  if(mood==='sad'){[[104,122],[124,122]].forEach(([x,y])=>{cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+12,y+10);cx.moveTo(x+12,y);cx.lineTo(x,y+10);cx.stroke()})}
-  else{[104,124].forEach(x=>{cx.beginPath();cx.moveTo(x,130);cx.quadraticCurveTo(x+6,mood==='happy'?119:126,x+12,130);cx.stroke()})}
-  cx.strokeStyle='#2A0F4A';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(110,145);cx.quadraticCurveTo(120,mood==='sad'?140:152,130,145);cx.stroke();
-  cx.fillStyle='#d9d9e8';rr(98,156,44,44,8);cx.fill();
-  cx.fillStyle='#7bdff2';cx.beginPath();cx.arc(120,176,8,0,7);cx.fill();
-  cx.strokeStyle='#d9d9e8';cx.lineWidth=8;
-  cx.beginPath();cx.moveTo(100,166);cx.lineTo(scr?68:72,scr?192:196-dy);cx.stroke();
-  cx.beginPath();cx.moveTo(140,166);cx.lineTo(168,190-dy);cx.stroke();
-  cx.restore();
-  cx.save();cx.translate(X,Y);
-  cx.fillStyle='#5a2a91';cx.strokeStyle='#fff';cx.lineWidth=1.5;rr(46,196,148,62,8);cx.fill();cx.stroke();
-  [[80,198],[160,198]].forEach(([x,y])=>{cx.fillStyle='#111';cx.strokeStyle='#7bdff2';cx.lineWidth=2;cx.beginPath();cx.ellipse(x,y,24,6,0,0,7);cx.fill();cx.stroke()});
-  [[78,232],[162,232]].forEach(([x,y])=>{const r=14+(1-spin.ph)**3*3;cx.fillStyle='#2A0F4A';cx.strokeStyle='#fff';cx.lineWidth=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.fillStyle='#7bdff2';cx.beginPath();cx.arc(x,y,6,0,7);cx.fill()});
-  cx.fillStyle='#fff';cx.font='800 13px "Baloo 2",sans-serif';cx.textAlign='center';cx.fillText('BIT',120,232);
-  cx.fillStyle='#FFD23F';cx.font='600 9px sans-serif';cx.fillText('DJ',120,246);
-  cx.restore();
-}
-function bubble(x,y,r,txt,on,big){
-  cx.lineWidth=on?3:2;cx.strokeStyle='#fff';cx.fillStyle=on?'#FFD23F':'rgba(42,15,74,.6)';
-  cx.beginPath();cx.arc(x,y,r*(on?1.12:1),0,7);cx.fill();cx.stroke();
-  cx.fillStyle=on?'#2A0F4A':'#fff';cx.font=`800 ${big?15:16}px "Baloo 2",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x,y+1);cx.textBaseline='alphabetic';
-}
-function frame(){
-  requestAnimationFrame(frame);
-  const idle=performance.now()/1000;
-  let t,beat,ph,b;
-  if(G&&ac){t=ac.currentTime;beat=G.beat;const x=(t-G.T0)/beat;b=Math.floor(x);ph=x-b;if(x<0){b=-1;ph=0}}
-  else{beat=0.6;const x=idle/beat;b=Math.floor(x);ph=x-b;t=idle}
-  const bounce=-5*(1-ph)**3;
-  bg(ph);
-  const ifl=(S.flash&&G&&b>=0)?(1-ph)**2:0;
-  let look=[0.3,-0.2],zArm=false,mood='normal',scr=false;
-  if(G){
-    if(b!==G.lastB&&b>=0&&!G.done){G.lastB=b;if(S.vib&&navigator.vibrate)navigator.vibrate(25);
-      $('pulse').querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i===b%4));
-      const m=Math.floor(b/4)-1;if(!G.practice&&m>=0&&m<G.rounds)$('tag').textContent='Ronda '+(m+1)+' / '+G.rounds;}
-    const m=Math.floor((t-G.T0)/(4*beat))-1;
-    // burbujas
-    if(m>=0&&m<G.rounds){
-      const cs=G.cues.filter(c=>c.m===m);
-      const pos=[[66,112,15],[104,112,15],[160,108,24],[214,108,24]];
-      cs.forEach((c,i)=>bubble(pos[i][0],pos[i][1],pos[i][2],c.txt,t>=c.t-0.02&&t<c.t+beat*0.9,c.big));
-      // trayectoria
-      cx.setLineDash([3,7]);cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=2;cx.beginPath();cx.moveTo(...P0);cx.quadraticCurveTo(...P1,...P2);cx.stroke();cx.setLineDash([]);
-      cx.setLineDash([6,4]);cx.strokeStyle='#FFD23F';cx.lineWidth=3;cx.beginPath();cx.ellipse(460,208,32,11,0,0,7);cx.stroke();cx.setLineDash([]);
-    }
-    // fallos automáticos
-    for(const tg of G.targets)if(!tg.j&&t-S.off/1000>tg.t+0.2){tg.d=1;judge(tg,'fallo',t)}
-    for(const tg of G.targets){if(t>=tg.th-beat&&t<tg.th)zArm=true;if(t>=tg.th&&t<tg.t+0.3){const u=Math.min(1,(t-tg.th)/beat);const p=qb(u);look=[(p[0]-120)/400,(p[1]-208)/200]}}
-    if(t-G.hitT<0.35){mood='happy';scr=true}else if(t-G.missT<0.6)mood='sad';else if(t-(G.swT||-9)<0.2)scr=true;
-  }else{zArm=Math.floor(idle/1.2)%2===0;mood='happy'}
-  const hand=zib(bounce,zArm,look,mood==='happy');
-  bit(bounce,mood,scr,{ph});
-  // discos
-  if(G){
-    for(const tg of G.targets){
-      if(t>=tg.th-beat&&t<tg.th)disc(hand[0],hand[1]-4,11,0);
-      else if(t>=tg.th){
-        const u=(t-tg.th)/beat;
-        if(tg.j&&tg.j!=='fallo'){
-          if(t<tg.jt+beat*1.2)disc(460,205,14,(t-tg.jt)*12);
-          else continue;
-          if(t<tg.jt)continue;
-        }else if(u<=1.6){
-          let p;if(u<=1)p=qb(u);else{const e=qb(1);p=[e[0]+(u-1)*180,e[1]+(u-1)**2*500]}
-          if(tg.j==='fallo'||u<=1)disc(p[0],p[1],14,u*8);else if(!tg.j)disc(P2[0],P2[1]-2,14,u*8);
-          if(u<1){cx.strokeStyle='#fff';cx.lineWidth=2;const q=qb(Math.max(0,u-0.08));cx.beginPath();cx.moveTo(q[0]-6,q[1]);cx.lineTo(q[0]-20,q[1]+2);cx.stroke()}
-        }
-      }
-    }
-    // retroalimentación
-    if(G.fb&&t-G.fb.t<0.8){
-      const k=G.fb.res,txt=k==='bien'?'✔ ¡BIEN!':k==='casi'?'≈ ¡CASI!':'✕ ¡UPS!';
-      const y=96-(t-G.fb.t)*20;
-      cx.fillStyle='#fff';rr(500,y-18,108,32,16);cx.fill();
-      cx.fillStyle='#2A0F4A';cx.font='800 16px "Baloo 2",sans-serif';cx.textAlign='center';cx.fillText(txt,554,y+4);
-      if(k==='bien'){cx.fillStyle='#FFD23F';star(496,y-14,9)}
-    }
-    // subtítulos
-    if(S.subs){
-      let cur=null;for(const s of G.subs)if(s.t<=t&&(!cur||s.t>=cur.t))cur=s;
-      if(cur!==G.shown){G.shown=cur;$('subs').innerHTML=cur?`<b>${cur.who}:</b> ${cur.txt}${cur.snd?'<br>'+cur.snd:''}`:''}
-    }
-    if(!G.done&&t>G.end)finish();
-  }
-  // borde que late
-  cx.strokeStyle='#FFD23F';cx.lineWidth=7+ifl*10;cx.globalAlpha=G?0.55+0.45*(S.flash?ifl:1):0;
-  rr(4,4,W-8,H-8,14);cx.stroke();cx.globalAlpha=1;
-}
-function star(x,y,r){cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*0.45:r;cx.lineTo(x+rr2*Math.cos(a),y+rr2*Math.sin(a))}cx.closePath();cx.fill()}
-function resize(){
-  const w=stage.clientWidth,h=stage.clientHeight,d=window.devicePixelRatio||1;
-  cv.width=Math.round(w*d);cv.height=Math.round(h*d);cx.setTransform(w*d/W,0,0,h*d/H,0,0);
-  stage.style.setProperty('--u',(w/100)+'px');
-}
-new ResizeObserver(resize).observe(stage);
-if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
-applyS();resize();frame();
-}
-</script>
+      <button id="tap" type="button" class="tap-btn" aria-label="Tocar al ritmo">
+        <strong>TOCA</strong>
+        <small>o toca la pantalla</small>
+      </button>
+    </section>
+
+    <!-- PANTALLA DE PAUSA -->
+    <section id="pause" class="screen overlay hide" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="card">
+        <h2 id="pauseTitle">Pausa</h2>
+        <div class="card-actions">
+          <button id="resBtn" type="button" class="btn btn-primary">▶ CONTINUAR</button>
+          <button id="rstBtn" type="button" class="btn">↺ REINICIAR</button>
+          <button id="menuBtn" type="button" class="btn">⌂ MENÚ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA DE RESULTADOS -->
+    <section id="result" class="screen overlay hide" role="dialog" aria-modal="true" aria-labelledby="rT">
+      <div class="card">
+        <h2 id="rT">¡Fin del juego!</h2>
+        <p id="rMsg" class="res-msg">Puntaje final: 0 pts</p>
+        <p id="rBest" class="res-best"></p>
+
+        <div class="stats">
+          <span id="sB" class="stat ok">✔ Bien: 0</span>
+          <span id="sC" class="stat mid">≈ Casi: 0</span>
+          <span id="sF" class="stat bad">✕ Fallos: 0</span>
+        </div>
+
+        <div class="card-actions">
+          <button id="againBtn" type="button" class="btn btn-primary">↺ JUGAR OTRA VEZ</button>
+          <button id="r2Btn" type="button" class="btn hide">▶ IR AL JUEGO</button>
+          <button id="rMenuBtn" type="button" class="btn">⌂ MENÚ</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Orden de carga de scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/game.js"></script>
 </body>
 </html>
